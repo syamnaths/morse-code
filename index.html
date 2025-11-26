@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Morse Code Learning Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .subtitle {
+            color: #ccc;
+            font-size: 1.1rem;
+        }
+
+        .progress-container {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            height: 20px;
+            background-color: #333;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #4CAF50, #8BC34A);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .translation-container {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            letter-spacing: 3px;
+            text-align: center;
+        }
+
+        .input-container {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .morse-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 10px;
+            background-color: rgba(255, 255, 255, 0.9);
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .input-hint {
+            color: #ccc;
+            font-size: 0.9rem;
+        }
+
+        .keyboard-container {
+            margin-bottom: 20px;
+        }
+
+        .keyboard-title {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .keyboard {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+        }
+
+        .key {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 15px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .key:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .key.active {
+            background-color: rgba(76, 175, 80, 0.3);
+            box-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+        }
+
+        .key.inactive {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .key.inactive:hover {
+            transform: none;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .letter {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .code {
+            font-size: 0.9rem;
+            color: #ffcc00;
+            font-family: monospace;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .clear-btn {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .clear-btn:hover {
+            background-color: #d32f2f;
+        }
+
+        .message {
+            text-align: center;
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .success {
+            background-color: rgba(76, 175, 80, 0.3);
+            color: #4CAF50;
+            display: block;
+        }
+
+        .error {
+            background-color: rgba(244, 67, 54, 0.3);
+            color: #f44336;
+            display: block;
+        }
+
+        .info {
+            background-color: rgba(33, 150, 243, 0.3);
+            color: #2196F3;
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .keyboard {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .container {
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .keyboard {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Morse Code Learning Tool</h1>
+            <p class="subtitle">Practice Morse code by typing the correct sequence for each letter</p>
+        </header>
+        
+        <div class="progress-container">
+            <div class="progress-label">
+                <span>Progress:</span>
+                <span id="progress-count">0/10</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress" id="progress-bar"></div>
+            </div>
+        </div>
+        
+        <div class="translation-container" id="translation">
+            Type Morse code below...
+        </div>
+        
+        <div class="input-container">
+            <input type="text" class="morse-input" id="morse-input" placeholder="Enter Morse code using dots (.) and dashes (-)" autocomplete="off">
+            <p class="input-hint">Use dots (.) and dashes (-) separated by spaces for different letters</p>
+        </div>
+        
+        <div class="keyboard-container">
+            <h3 class="keyboard-title">Morse Code Reference</h3>
+            <div class="keyboard" id="keyboard">
+                <!-- Keyboard will be generated by JavaScript -->
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="clear-btn" id="clear-btn">Clear</button>
+        </div>
+        
+        <div class="message" id="message"></div>
+    </div>
+
+    <script>
+        // Morse code dictionary
+        const morseCode = {
+            'A': '.-', 'B': '-...', 'C': '-.-.', 'D': '-..', 'E': '.', 'F': '..-.',
+            'G': '--.', 'H': '....', 'I': '..', 'J': '.---', 'K': '-.-', 'L': '.-..',
+            'M': '--', 'N': '-.', 'O': '---', 'P': '.--.', 'Q': '--.-', 'R': '.-.',
+            'S': '...', 'T': '-', 'U': '..-', 'V': '...-', 'W': '.--', 'X': '-..-',
+            'Y': '-.--', 'Z': '--..', '1': '.----', '2': '..---', '3': '...--',
+            '4': '....-', '5': '.....', '6': '-....', '7': '--...', '8': '---..',
+            '9': '----.', '0': '-----'
+        };
+
+        // Reverse dictionary for decoding
+        const reverseMorse = {};
+        for (const [letter, code] of Object.entries(morseCode)) {
+            reverseMorse[code] = letter;
+        }
+
+        // DOM elements
+        const translationElement = document.getElementById('translation');
+        const morseInput = document.getElementById('morse-input');
+        const keyboardElement = document.getElementById('keyboard');
+        const clearButton = document.getElementById('clear-btn');
+        const progressCount = document.getElementById('progress-count');
+        const progressBar = document.getElementById('progress-bar');
+        const messageElement = document.getElementById('message');
+
+        // State variables
+        let correctCount = 0;
+        let keyboardActive = false;
+        let lastValidInput = '';
+
+        // Initialize the keyboard
+        function initializeKeyboard() {
+            keyboardElement.innerHTML = '';
+            
+            for (const [letter, code] of Object.entries(morseCode)) {
+                const keyElement = document.createElement('div');
+                keyElement.className = 'key inactive';
+                keyElement.innerHTML = `
+                    <div class="letter">${letter}</div>
+                    <div class="code">${code}</div>
+                `;
+                keyboardElement.appendChild(keyElement);
+            }
+        }
+
+        // Update the translation display and progress
+        function updateTranslation() {
+            const input = morseInput.value.trim();
+            
+            if (!input) {
+                translationElement.textContent = 'Type Morse code below...';
+                return;
+            }
+
+            // Split input by spaces to get individual codes
+            const codes = input.split(' ');
+            let translation = '';
+            let currentValidCount = 0;
+            let isValidSequence = true;
+            
+            for (const code of codes) {
+                if (reverseMorse[code]) {
+                    translation += reverseMorse[code];
+                    if (isValidSequence) {
+                        currentValidCount++;
+                    }
+                } else if (code === '') {
+                    // Handle multiple spaces (word separator)
+                    if (translation.length > 0 && !translation.endsWith(' ')) {
+                        translation += ' ';
+                    }
+                } else {
+                    // Invalid code
+                    translation += '?';
+                    isValidSequence = false;
+                }
+            }
+            
+            translationElement.textContent = translation || 'Invalid code';
+            
+            // Update progress only if we have more valid characters than before
+            if (currentValidCount > correctCount) {
+                correctCount = currentValidCount;
+                updateProgress();
+                
+                // Check if we've reached 10 characters
+                if (correctCount >= 10 && !keyboardActive) {
+                    activateKeyboard();
+                }
+            }
+        }
+
+        // Update progress display
+        function updateProgress() {
+            const progressPercentage = Math.min((correctCount / 10) * 100, 100);
+            progressBar.style.width = `${progressPercentage}%`;
+            progressCount.textContent = `${correctCount}/10`;
+        }
+
+        // Activate the keyboard
+        function activateKeyboard() {
+            keyboardActive = true;
+            const keys = document.querySelectorAll('.key');
+            keys.forEach(key => {
+                key.classList.remove('inactive');
+                key.classList.add('active');
+                
+                // Add click event to keys
+                key.addEventListener('click', function() {
+                    const letter = this.querySelector('.letter').textContent;
+                    const code = morseCode[letter];
+                    
+                    if (morseInput.value) {
+                        morseInput.value += ' ' + code;
+                    } else {
+                        morseInput.value = code;
+                    }
+                    
+                    updateTranslation();
+                });
+            });
+            
+            // Show success prompt
+            setTimeout(() => {
+                alert("Congratulations! You've successfully entered 10 correct Morse code characters. The keyboard is now activated!");
+                showMessage('Keyboard activated! You can now click on letters to input Morse code.', 'success');
+            }, 300);
+        }
+
+        // Show message
+        function showMessage(text, type) {
+            messageElement.textContent = text;
+            messageElement.className = 'message ' + type;
+            
+            setTimeout(() => {
+                messageElement.style.display = 'none';
+            }, 5000);
+        }
+
+        // Clear input
+        function clearInput() {
+            morseInput.value = '';
+            correctCount = 0;
+            updateProgress();
+            updateTranslation();
+            messageElement.style.display = 'none';
+        }
+
+        // Event listeners
+        morseInput.addEventListener('input', updateTranslation);
+        clearButton.addEventListener('click', clearInput);
+
+        // Initialize the app
+        initializeKeyboard();
+        updateProgress();
+        
+        // Show initial instructions
+        setTimeout(() => {
+            showMessage('Enter Morse code using dots (.) and dashes (-). Complete 10 characters to activate the keyboard.', 'info');
+        }, 1000);
+    </script>
+</body>
+</html>
